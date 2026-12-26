@@ -1,0 +1,40 @@
+# Dépannage
+
+Regarde d'abord l'icône de l'outil près de l'horloge : passe la souris dessus pour lire son état.
+
+| Symptôme | Cause probable | Solution |
+| --- | --- | --- |
+| Pas d'icône | L'outil est fermé | Double-clique sur `DicteeClaude.cmd` |
+| « en pause : … » | Le programme indiqué tourne, parfois en arrière-plan (Roblox par exemple) | Quitte-le et attends 3 secondes |
+| Rien quand tu appuies | Le bouton n'arrive pas jusqu'à Windows | [Configurer la souris](souris-logitech.md) et vérifier que son logiciel est lancé |
+| « Claude Desktop n'est pas ouvert » | Claude est fermé ou réduit près de l'horloge | Ouvre sa fenêtre |
+| « Champ introuvable » | Aucune conversation affichée | Ouvre une conversation et clique dans le champ |
+| « Ton micro est coupé » | Micro coupé dans Windows ou sur le casque | Réactive-le |
+| « Aucun texte reçu de la dictée » | La dictée n'a pas démarré ou n'a rien entendu | Teste `Ctrl+D` à la main dans Claude |
+| « … déjà prise par un autre programme » | Un autre logiciel réserve cette touche | Choisis-en une autre |
+| On t'entend dans Discord | Raccourci absent, ou paramètres restés ouverts | [Relier Discord](discord.md) |
+| « La préparation a échoué » | La compilation n'a pas marché | Ouvre un ticket avec une capture de la fenêtre |
+
+## Lire le journal
+
+Fais `Windows + R` et colle :
+
+```
+%LOCALAPPDATA%\DicteeClaude\journal.txt
+```
+
+Une dictée réussie ressemble à ceci :
+
+```
+appui : touche F13
+micro par défaut coupé : False
+bulle : ● Dictée Claude
+Ctrl+D (début) après 246 ms, champ : 0 caractères
+appui : touche F13
+Ctrl+D (fin)
+bulle : Envoi...
+champ : 16 caractères
+envoyé 642 ms après le 2e appui
+```
+
+La première ligne manquante indique l'étape qui bloque.
