@@ -12,15 +12,21 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - name: Compiler et lancer l'outil
-        shell: cmd
-        run: call DicteeClaude.cmd < nul
-
-      - name: Vérifier qu'il tourne
+      # Une seule étape : un programme lancé dans une étape peut être fermé à la fin de celle-ci.
+      - name: Compiler l'outil et vérifier qu'il démarre
         shell: pwsh
         run: |
+          cmd /c "DicteeClaude.cmd < nul"
+          if ($LASTEXITCODE -ne 0) { throw "La compilation a échoué." }
           Start-Sleep -Seconds 5
-          Get-Process DicteeClaude -ErrorAction Stop
+          $dossier = "$env:LOCALAPPDATA\DicteeClaude"
+          if (Test-Path "$dossier\journal.txt") { Get-Content "$dossier\journal.txt" }
+          if (-not (Get-Process DicteeClaude -ErrorAction SilentlyContinue)) {
+            Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2 } -MaxEvents 3 -ErrorAction SilentlyContinue |
+              Format-List TimeCreated, Message
+            throw "L'outil s'est arrêté juste après son lancement."
+          }
           Stop-Process -Name DicteeClaude
+          Write-Output "L'outil a démarré correctement."
