@@ -14,7 +14,7 @@ sequenceDiagram
     Outil->>Claude: Ctrl+D (début de la dictée)
     Toi->>Claude: parole
     Toi->>Outil: 2e appui
-    Outil->>Claude: Ctrl+D (fin de la dictée)
+    Outil->>Claude: Ctrl+D (fin de la dictée), 0,35 s après
     Outil->>Discord: F9 relâchée 0,6 s après le 2e appui
     Claude-->>Outil: le texte apparaît, puis reste stable 0,4 s
     Outil->>Claude: Entrée
@@ -60,5 +60,7 @@ Ouvre `DicteeClaude.cmd` dans un éditeur de texte, modifie la classe `Reglages`
 | `AttenteMaxMs` | Attente maximale du texte | 8000 |
 | `DureeMaxMs` | Arrêt de sécurité ; le texte n'est alors pas envoyé | 600000 (10 min) |
 | `MuetVk`, `MuetScan` | Touche maintenue pour Discord | F9 |
-| `MuetApresMs` | Temps où tu restes muet dans Discord après le 2e appui. Augmente-le si on entend la fin de tes phrases | 600 |
+| `StableMaxMs` | Même chose quand la transcription est lente | 1200 |
+| `FinPhraseMs` | Temps d'écoute après le 2e appui. Augmente-le si ton dernier mot est coupé | 350 |
+| `MuetApresMs` | Temps où tu restes ensuite muet dans Discord. Augmente-le si on entend la fin de tes phrases | 250 |
 | `Jeux` | Programmes qui mettent l'outil en pause, sans `.exe` | voir le code |
