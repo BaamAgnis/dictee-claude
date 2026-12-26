@@ -13,7 +13,7 @@ Pour vérifier, demande à quelqu'un dans un salon vocal s'il t'entend pendant q
 
 À savoir :
 
-- Ton micro revient environ une seconde après le 2e appui, une fois le message envoyé. Attends ce moment pour reparler.
+- Ton micro revient 0,6 s après le 2e appui, pour qu'on n'entende pas la fin de ta phrase. Attends ce moment pour reparler.
 - « Push to Mute » ne marche qu'en mode **détection de la voix**. En mode « appuyer pour parler », tu n'en as pas besoin.
 - Si tu maintiens toi-même F9, ton micro Discord se coupe aussi.
 - F9 sert déjà ailleurs ? [Change de touche](fonctionnement.md#modifier-les-réglages) dans le code **et** dans Discord.

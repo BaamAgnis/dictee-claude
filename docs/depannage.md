@@ -34,9 +34,9 @@ appui : touche F13
 Ctrl+D (fin)
 bulle : Envoi...
 champ : 16 caractères
+micro Discord rétabli
 envoyé 642 ms après le 2e appui
 bulle : Envoyé
-micro Discord rétabli
 ```
 
 La première ligne manquante indique l'étape qui bloque.
