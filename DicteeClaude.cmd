@@ -51,8 +51,7 @@ static class Reglages
     // Touche maintenue pendant la dictée, à associer à "Push to Mute" dans Discord.
     // Code virtuel et code matériel de F9 (F8 = 0x77/0x42, F10 = 0x79/0x44).
     public const ushort MuetVk = 0x78, MuetScan = 0x43;
-    public const int MargeMuetMs = 200;         // on reste muet encore un instant après l'envoi
-    public const int MuetMaxMs = 2000;          // ...mais jamais plus longtemps après le 2e appui
+    public const int MuetApresMs = 600;         // on reste muet dans Discord ce temps après le 2e appui
     // PRUDENCE ANTI-TRICHE : tant qu'un de ces programmes tourne, l'outil est en pause
     // complète (bouton non écouté, aucune touche simulée).
     // Pour ajouter un jeu : son nom dans le Gestionnaire des tâches, sans ".exe".
@@ -367,6 +366,7 @@ class Dictee
     int occupe;                                 // 1 pendant tout un cycle dictée + envoi
     volatile bool enDictee, annule;
     public volatile bool CouperDiscord = true;  // option du menu
+    Stopwatch depuisArret;                      // lancé au 2e appui
     volatile bool muet;                         // la touche de Discord est enfoncée
 
     public Dictee(Action<string, int> info) { this.info = info; }
@@ -376,7 +376,7 @@ class Dictee
         Journal.Noter("appui : " + Noms.De(bouton));
         if (Interlocked.CompareExchange(ref occupe, 1, 0) == 0)
         {
-            appui.Reset(); annule = false;
+            appui.Reset(); annule = false; depuisArret = null;
             Thread t = new Thread(Cycle);
             t.IsBackground = true;
             t.SetApartmentState(ApartmentState.MTA);
@@ -399,7 +399,13 @@ class Dictee
     {
         try { Dicter(); }
         catch (Exception e) { info("Erreur : " + e.Message, 6000); }
-        finally { RendreDiscord(); enDictee = false; Interlocked.Exchange(ref occupe, 0); }
+        finally
+        {
+            // Envoi très rapide : on termine quand même le délai avant de rétablir le micro.
+            if (muet && !annule && depuisArret != null)
+                Thread.Sleep((int)Math.Max(0, Reglages.MuetApresMs - depuisArret.ElapsedMilliseconds));
+            RendreDiscord(); enDictee = false; Interlocked.Exchange(ref occupe, 0);
+        }
     }
 
     void Dicter()
@@ -421,6 +427,7 @@ class Dictee
             t = Stopwatch.StartNew();
             if (!annule || Fenetre.ClaudeActif())
                 if (Fenetre.Activer()) { Champ.Viser(); CtrlD(); }
+            depuisArret = Stopwatch.StartNew();
             Journal.Noter("Ctrl+D (fin)");
         }
         finally
@@ -430,7 +437,8 @@ class Dictee
         if (annule) { info("Dictée arrêtée", 2000); return; }
 
         info("Envoi...", 0);
-        if (!Attendre(avant)) info("Aucun texte reçu de la dictée.", 4000);
+        bool recu = Attendre(avant);
+        if (!recu) info("Aucun texte reçu de la dictée.", 4000);
         else if (limite) info("10 min atteintes : texte écrit mais pas envoyé.", 5000);
         else if (!Fenetre.ClaudeActif() || !Champ.Viser()) info("Claude n'est plus au premier plan : rien envoyé.", 5000);
         else
@@ -439,8 +447,6 @@ class Dictee
             Win.Touche(0x0D, 0x1C, false, false);
             Journal.Noter("envoyé " + t.ElapsedMilliseconds + " ms après le 2e appui");
             info("Envoyé", 1000);
-            // L'envoi d'abord, le micro Discord ensuite : sinon on entend la fin de la phrase.
-            Thread.Sleep(Reglages.MargeMuetMs);
         }
     }
 
@@ -466,7 +472,8 @@ class Dictee
         string dernier = null;
         while (total.ElapsedMilliseconds < Reglages.AttenteMaxMs)
         {
-            if (total.ElapsedMilliseconds >= Reglages.MuetMaxMs) RendreDiscord();
+            // Pas tout de suite : sinon on entend la fin de la phrase dans Discord.
+            if (total.ElapsedMilliseconds >= Reglages.MuetApresMs) RendreDiscord();
             string t = Champ.Lire();
             if (t != dernier) { Journal.Noter("champ : " + t.Length + " caractères"); dernier = t; stable = Stopwatch.StartNew(); }
             else if (t != avant && t.Length > 0 && stable.ElapsedMilliseconds >= Reglages.StableMs)
