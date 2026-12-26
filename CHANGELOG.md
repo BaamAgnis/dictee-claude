@@ -1,5 +1,9 @@
 # Historique
 
+## 1.0.1 – 2026-12-27
+
+- Le micro Discord n'est rétabli qu'après l'envoi du message : on n'entend plus la fin de la phrase dictée
+
 ## 1.0.0 – 2026-12-26
 
 Première version publiée.

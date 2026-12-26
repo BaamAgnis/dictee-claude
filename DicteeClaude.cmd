@@ -46,11 +46,13 @@ static class Reglages
 {
     public const string Claude = "claude";      // nom du programme Claude Desktop
     public const int StableMs = 400;            // le texte ne bouge plus depuis... => envoi
-    public const int AttenteMaxMs = 8000;      // au-delà, on n'envoie rien
+    public const int AttenteMaxMs = 8000;       // au-delà, on n'envoie rien
     public const int DureeMaxMs = 600000;       // arrêt de sécurité au bout de 10 min
     // Touche maintenue pendant la dictée, à associer à "Push to Mute" dans Discord.
     // Code virtuel et code matériel de F9 (F8 = 0x77/0x42, F10 = 0x79/0x44).
     public const ushort MuetVk = 0x78, MuetScan = 0x43;
+    public const int MargeMuetMs = 200;         // on reste muet encore un instant après l'envoi
+    public const int MuetMaxMs = 2000;          // ...mais jamais plus longtemps après le 2e appui
     // PRUDENCE ANTI-TRICHE : tant qu'un de ces programmes tourne, l'outil est en pause
     // complète (bouton non écouté, aucune touche simulée).
     // Pour ajouter un jeu : son nom dans le Gestionnaire des tâches, sans ".exe".
@@ -365,6 +367,7 @@ class Dictee
     int occupe;                                 // 1 pendant tout un cycle dictée + envoi
     volatile bool enDictee, annule;
     public volatile bool CouperDiscord = true;  // option du menu
+    volatile bool muet;                         // la touche de Discord est enfoncée
 
     public Dictee(Action<string, int> info) { this.info = info; }
 
@@ -384,16 +387,19 @@ class Dictee
 
     public void Annuler()
     {
-        if (!enDictee) return;
-        annule = true; appui.Set();
-        for (int i = 0; i < 40 && enDictee; i++) Thread.Sleep(50);
+        if (enDictee)
+        {
+            annule = true; appui.Set();
+            for (int i = 0; i < 40 && enDictee; i++) Thread.Sleep(50);
+        }
+        RendreDiscord();
     }
 
     void Cycle()
     {
         try { Dicter(); }
         catch (Exception e) { info("Erreur : " + e.Message, 6000); }
-        finally { enDictee = false; Interlocked.Exchange(ref occupe, 0); }
+        finally { RendreDiscord(); enDictee = false; Interlocked.Exchange(ref occupe, 0); }
     }
 
     void Dicter()
@@ -403,11 +409,11 @@ class Dictee
         if (!Champ.Viser()) { info("Champ introuvable : clique dedans puis réessaie.", 4000); return; }
         string avant = Champ.Lire();
         if (Micros.EstCoupe()) { info("Ton micro est coupé : réactive-le puis réessaie.", 5000); return; }
-        bool limite = true, muet = CouperDiscord;
+        bool limite = true;
         enDictee = true;
         try
         {
-            if (muet) Win.Touche(Reglages.MuetVk, Reglages.MuetScan, false, true);
+            if (CouperDiscord) { muet = true; Win.Touche(Reglages.MuetVk, Reglages.MuetScan, false, true); }
             CtrlD();
             info("● Dictée Claude", 0);
             Journal.Noter("Ctrl+D (début) après " + t.ElapsedMilliseconds + " ms, champ : " + avant.Length + " caractères");
@@ -419,7 +425,6 @@ class Dictee
         }
         finally
         {
-            if (muet) Win.Touche(Reglages.MuetVk, Reglages.MuetScan, false, false);   // quoi qu'il arrive
             enDictee = false;
         }
         if (annule) { info("Dictée arrêtée", 2000); return; }
@@ -434,7 +439,17 @@ class Dictee
             Win.Touche(0x0D, 0x1C, false, false);
             Journal.Noter("envoyé " + t.ElapsedMilliseconds + " ms après le 2e appui");
             info("Envoyé", 1000);
+            // L'envoi d'abord, le micro Discord ensuite : sinon on entend la fin de la phrase.
+            Thread.Sleep(Reglages.MargeMuetMs);
         }
+    }
+
+    void RendreDiscord()
+    {
+        if (!muet) return;
+        muet = false;
+        Win.Touche(Reglages.MuetVk, Reglages.MuetScan, false, false);
+        Journal.Noter("micro Discord rétabli");
     }
 
     // Raccourci "Dictation" de Claude Desktop : même effet que le bouton micro.
@@ -445,12 +460,13 @@ class Dictee
     }
 
     // Attend que le champ ait changé, puis qu'il soit resté stable.
-    static bool Attendre(string avant)
+    bool Attendre(string avant)
     {
         Stopwatch total = Stopwatch.StartNew(), stable = Stopwatch.StartNew();
         string dernier = null;
         while (total.ElapsedMilliseconds < Reglages.AttenteMaxMs)
         {
+            if (total.ElapsedMilliseconds >= Reglages.MuetMaxMs) RendreDiscord();
             string t = Champ.Lire();
             if (t != dernier) { Journal.Noter("champ : " + t.Length + " caractères"); dernier = t; stable = Stopwatch.StartNew(); }
             else if (t != avant && t.Length > 0 && stable.ElapsedMilliseconds >= Reglages.StableMs)
