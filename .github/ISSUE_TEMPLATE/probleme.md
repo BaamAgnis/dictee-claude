@@ -8,12 +8,9 @@ labels: bug
 
 **Ce qui était attendu**
 
-**Configuration**
-- Windows :
-- Claude Desktop :
-- Souris et bouton choisi :
+**Souris et bouton utilisés**
 
-**Dernières lignes du journal** (`%LOCALAPPDATA%\DicteeClaude\journal.txt`)
+**Diagnostic** (dans l'outil : Aide > Copier le diagnostic)
 
 ```
 
