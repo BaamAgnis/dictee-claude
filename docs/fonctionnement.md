@@ -31,8 +31,10 @@ Le fichier doit garder ses fins de ligne Windows (CRLF) et être en UTF-8 **sans
 
 | Classe | Rôle |
 | --- | --- |
-| `Reglages` | Délais, touche Discord, liste des jeux |
+| `Reglages` | Réglages enregistrés, délais, liste des jeux |
 | `Appli` | Icône, menu, pause pendant les jeux |
+| `FenetrePrincipale` | Pages Démarrer, Tester, Réglages et Aide |
+| `NiveauMicro` | Mesure du volume pour le test du micro |
 | `Ecoute` | Réception du bouton ou de la touche |
 | `FenetreChoix` | Fenêtre de choix du bouton |
 | `Dictee` | Enchaînement complet d'une dictée |
@@ -52,15 +54,14 @@ Le fichier doit garder ses fins de ligne Windows (CRLF) et être en UTF-8 **sans
 
 ## Modifier les réglages
 
-Ouvre `DicteeClaude.cmd` dans un éditeur de texte, modifie la classe `Reglages`, enregistre, puis double-clique sur le fichier.
+La plupart se changent dans la page **Réglages**. Ils sont gardés dans `HKEY_CURRENT_USER\Software\DicteeClaude`.
 
-| Réglage | Effet | Défaut |
+Les autres sont dans la classe `Reglages` de `DicteeClaude.cmd`. Modifie-les, enregistre, puis double-clique sur le fichier.
+
+| Réglage du code | Effet | Défaut |
 | --- | --- | --- |
-| `StableMs` | Temps sans changement avant l'envoi. Augmente-le si des messages partent incomplets | 400 |
+| `StableMs` | Temps sans changement avant l'envoi | 400 |
+| `StableMaxMs` | Même chose quand la transcription est lente | 1200 |
 | `AttenteMaxMs` | Attente maximale du texte | 8000 |
 | `DureeMaxMs` | Arrêt de sécurité ; le texte n'est alors pas envoyé | 600000 (10 min) |
-| `MuetVk`, `MuetScan` | Touche maintenue pour Discord | F9 |
-| `StableMaxMs` | Même chose quand la transcription est lente | 1200 |
-| `FinPhraseMs` | Temps d'écoute après le 2e appui. Augmente-le si ton dernier mot est coupé | 350 |
-| `MuetApresMs` | Temps où tu restes ensuite muet dans Discord. Augmente-le si on entend la fin de tes phrases | 250 |
 | `Jeux` | Programmes qui mettent l'outil en pause, sans `.exe` | voir le code |

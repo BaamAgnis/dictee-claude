@@ -8,7 +8,7 @@ des claviers, donc elle n'entre en conflit avec rien.
 2. Ouvre **Affectations** (icône **+**), puis l'onglet **Touches**.
 3. Clique sur **Afficher 2** pour voir le côté de la souris.
 4. Cherche `F13` et fais-la glisser sur **Changer de DPI**.
-5. Dans l'outil : clic droit sur l'icône, **Choisir le bouton…**, appuie sur le bouton du pouce.
+5. Dans l'outil : page **Démarrer**, **Choisir...**, puis appuie sur le bouton du pouce.
    La fenêtre doit afficher **« Reçu : touche F13 »**. Clique sur **Utiliser**.
 
 À savoir :
