@@ -1,5 +1,14 @@
 # Historique
 
+## 1.1.0 – 2026-12-27
+
+- Nouvelle fenêtre : mise en route vérifiée en direct, tests, réglages et aide
+- Tests du bouton, du micro, de la coupure Discord et de la dictée complète, sans envoi
+- Pause pendant les jeux désactivable, avec avertissement, et liste de jeux à compléter
+- Touche Discord au choix, de F6 à F10, et délais réglables
+- Diagnostic à copier pour se faire aider
+- Icône reconnaissable près de l'horloge
+
 ## 1.0.3 – 2026-12-27
 
 - Le dernier mot n'est plus coupé : la dictée continue 0,35 s après le 2e appui

@@ -4,8 +4,8 @@ Les tickets et les propositions de modification sont les bienvenus.
 
 ## Signaler un problème
 
-Joins la version de Windows et de Claude Desktop, le modèle de souris et les dernières lignes du
-[journal](docs/depannage.md#lire-le-journal). Il ne contient jamais le texte dicté.
+Dans l'outil, clique sur **Aide > Copier le diagnostic**, colle-le dans le ticket et ajoute ton modèle de souris.
+Il ne contient jamais le texte dicté.
 
 ## Proposer une modification
 
@@ -19,7 +19,8 @@ Joins la version de Windows et de Claude Desktop, le modèle de souris et les de
 
 ## Test manuel avant publication
 
-- [ ] Premier lancement : la fenêtre de choix s'ouvre
+- [ ] Lancement : la page Démarrer s'ouvre et tous les points sont verts
+- [ ] Page Tester : les quatre tests aboutissent
 - [ ] Dictée depuis une autre fenêtre : Claude passe devant et le message part en entier
 - [ ] Discord : muet pendant la dictée, micro rétabli ensuite
 - [ ] Un jeu de la liste est lancé : l'icône indique « en pause »

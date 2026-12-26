@@ -24,29 +24,28 @@ Rien à installer : un seul fichier, compilé sur ton PC avec les outils déjà 
 ## Installation
 
 1. **Télécharge** le dépôt (**Code > Download ZIP**) et décompresse-le.
-2. **Vérifie le raccourci de Claude** : clique dans le champ de message et fais `Ctrl+D`. La dictée doit démarrer,
-   puis s'arrêter au deuxième `Ctrl+D`. Sinon, regarde le raccourci de dictée dans *Réglages > Desktop app*.
-3. **Double-clique sur `DicteeClaude.cmd`.** Une fenêtre noire s'ouvre puis se ferme : c'est normal.
+2. **Double-clique sur `DicteeClaude.cmd`.** Une fenêtre noire s'ouvre puis se ferme : c'est normal.
    Windows peut afficher un avertissement, car le fichier n'est pas signé. Son code est lisible dans le Bloc-notes.
-4. **Choisis ton bouton** dans la fenêtre qui s'ouvre, puis clique sur **Utiliser**.
-5. **Teste** : appuie, parle, appuie à nouveau.
+3. **Suis la page « Démarrer »** qui s'ouvre. Elle vérifie chaque point et indique en rouge ce qui bloque.
+4. **Clique sur « Faire un essai »** pour tout tester sans rien envoyer.
 
-Rien ne se passe quand tu appuies sur ton bouton à l'étape 4 ? Certaines souris le gardent pour elles :
-voir [Configurer une souris Logitech](docs/souris-logitech.md).
+![Page Démarrer : la liste de vérification](docs/images/demarrer.png)
 
-Pour couper Discord pendant la dictée : voir [Relier Discord](docs/discord.md).
+Pour les cas particuliers : [souris Logitech](docs/souris-logitech.md) et [Discord](docs/discord.md).
 
-## Utilisation
+## La fenêtre
 
-L'outil n'a pas de fenêtre. Son icône est près de l'horloge, parfois cachée derrière la flèche **^**.
-Un clic droit dessus permet de :
+Clique sur l'icône verte près de l'horloge (parfois cachée derrière la flèche **^**) pour l'ouvrir.
+La fermer n'arrête pas l'outil : pour cela, clic droit sur l'icône, puis **Quitter**.
 
-| Option | Effet |
+| Page | À quoi elle sert |
 | --- | --- |
-| Choisir le bouton… | Change le bouton ou la touche |
-| Couper Discord pendant la dictée (F9) | Maintient F9 pendant que tu parles |
-| Lancer au démarrage de Windows | Évite de relancer le fichier à chaque fois |
-| Quitter | Ferme l'outil |
+| **Démarrer** | Vérifie les prérequis en direct : Claude, micro, bouton, Discord, jeux |
+| **Tester** | Teste séparément le bouton, le micro, la coupure Discord et la dictée complète, sans envoi |
+| **Réglages** | Bouton, touche Discord, pause pendant les jeux, délais, lancement au démarrage |
+| **Aide** | Réponses aux problèmes courants et diagnostic à copier |
+
+![Page Tester](docs/images/tester.png)
 
 Boutons acceptés : latéral avant, latéral arrière, clic molette, `F1` à `F24`, `Pause`, `Arrêt défil`, `Inser` et touches multimédias.
 
@@ -56,8 +55,10 @@ L'outil ne lit pas la mémoire des jeux et ne modifie pas leurs fichiers. Il sim
 anti-triche peut mal interpréter. Il se met donc **en pause complète** dès qu'un jeu ou un anti-triche de sa liste tourne
 (CS2, Valorant, League of Legends, Deadlock, Roblox, Overwatch, FACEIT, Easy Anti-Cheat, BattlEye).
 
-**Aucune garantie n'est possible.** Pour un jeu en ligne absent de la liste, quitte l'outil avant de jouer ou
-[ajoute le jeu](docs/fonctionnement.md#modifier-les-réglages).
+Cette pause se désactive dans **Réglages**, à tes risques : un anti-triche pourrait alors sanctionner ton compte.
+
+**Aucune garantie n'est possible**, même avec la pause. Pour un jeu en ligne absent de la liste, ajoute-le dans
+**Réglages** ou quitte l'outil avant de jouer.
 
 ## Limites connues
 
@@ -69,12 +70,13 @@ anti-triche peut mal interpréter. Il se met donc **en pause complète** dès qu
 
 ## Confidentialité
 
-L'outil n'envoie rien sur Internet et n'enregistre pas le son : c'est Claude qui transcrit. Il tient un journal local
+L'outil n'envoie rien sur Internet et n'enregistre pas le son : c'est Claude qui transcrit. Le test du micro mesure
+seulement le volume. Il tient un journal local
 des étapes techniques (`%LOCALAPPDATA%\DicteeClaude\journal.txt`), avec la longueur du texte mais jamais son contenu.
 
 ## Désinstallation
 
-1. Clic droit sur l'icône : décoche **Lancer au démarrage de Windows**, puis **Quitter**.
+1. Dans **Réglages**, décoche **Lancer au démarrage de Windows**. Puis clic droit sur l'icône, **Quitter**.
 2. Supprime le dossier `%LOCALAPPDATA%\DicteeClaude`.
 3. Facultatif : supprime la clé de registre `HKEY_CURRENT_USER\Software\DicteeClaude`.
 
