@@ -1,5 +1,12 @@
 # Historique
 
+## 1.0.3 – 2026-12-27
+
+- Le dernier mot n'est plus coupé : la dictée continue 0,35 s après le 2e appui
+- Le message ne part plus avant la fin d'une transcription lente
+- L'outil vérifie que le message est parti et réessaie une fois
+- Le micro Discord revient toujours 0,6 s après le 2e appui
+
 ## 1.0.2 – 2026-12-27
 
 - Le micro Discord revient 0,6 s après le 2e appui, sans attendre l'envoi du message

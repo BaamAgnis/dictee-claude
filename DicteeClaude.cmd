@@ -46,12 +46,14 @@ static class Reglages
 {
     public const string Claude = "claude";      // nom du programme Claude Desktop
     public const int StableMs = 400;            // le texte ne bouge plus depuis... => envoi
+    public const int StableMaxMs = 1200;        // ...ou jusqu'à ce temps si la transcription est lente
     public const int AttenteMaxMs = 8000;       // au-delà, on n'envoie rien
     public const int DureeMaxMs = 600000;       // arrêt de sécurité au bout de 10 min
     // Touche maintenue pendant la dictée, à associer à "Push to Mute" dans Discord.
     // Code virtuel et code matériel de F9 (F8 = 0x77/0x42, F10 = 0x79/0x44).
     public const ushort MuetVk = 0x78, MuetScan = 0x43;
-    public const int MuetApresMs = 600;         // on reste muet dans Discord ce temps après le 2e appui
+    public const int FinPhraseMs = 350;         // on écoute encore ce temps après le 2e appui (dernier mot)
+    public const int MuetApresMs = 250;         // puis on reste muet dans Discord encore ce temps
     // PRUDENCE ANTI-TRICHE : tant qu'un de ces programmes tourne, l'outil est en pause
     // complète (bouton non écouté, aucune touche simulée).
     // Pour ajouter un jeu : son nom dans le Gestionnaire des tâches, sans ".exe".
@@ -425,6 +427,8 @@ class Dictee
             Journal.Noter("Ctrl+D (début) après " + t.ElapsedMilliseconds + " ms, champ : " + avant.Length + " caractères");
             if (appui.WaitOne(Reglages.DureeMaxMs)) limite = false;
             t = Stopwatch.StartNew();
+            // On appuie souvent en finissant son dernier mot : on laisse le temps de l'entendre.
+            if (!annule) { info("Envoi...", 0); Thread.Sleep(Reglages.FinPhraseMs); }
             if (!annule || Fenetre.ClaudeActif())
                 if (Fenetre.Activer()) { Champ.Viser(); CtrlD(); }
             depuisArret = Stopwatch.StartNew();
@@ -436,15 +440,13 @@ class Dictee
         }
         if (annule) { info("Dictée arrêtée", 2000); return; }
 
-        info("Envoi...", 0);
         bool recu = Attendre(avant);
         if (!recu) info("Aucun texte reçu de la dictée.", 4000);
         else if (limite) info("10 min atteintes : texte écrit mais pas envoyé.", 5000);
         else if (!Fenetre.ClaudeActif() || !Champ.Viser()) info("Claude n'est plus au premier plan : rien envoyé.", 5000);
+        else if (!Envoyer()) info("Message peut-être pas parti : vérifie dans Claude.", 5000);
         else
         {
-            Win.Touche(0x0D, 0x1C, false, true);
-            Win.Touche(0x0D, 0x1C, false, false);
             Journal.Noter("envoyé " + t.ElapsedMilliseconds + " ms après le 2e appui");
             info("Envoyé", 1000);
         }
@@ -465,20 +467,51 @@ class Dictee
         Win.Touche(0x44, 0x20, false, false); Win.Touche(0xA2, 0x1D, false, false);
     }
 
-    // Attend que le champ ait changé, puis qu'il soit resté stable.
+    // Attend la fin de la transcription. Claude complète encore le texte après l'arrêt :
+    // on attend ce complément, puis que le champ ne bouge plus. S'il a mis du temps à
+    // arriver, la suite aussi peut tarder : on attend alors plus longtemps.
     bool Attendre(string avant)
     {
         Stopwatch total = Stopwatch.StartNew(), stable = Stopwatch.StartNew();
-        string dernier = null;
+        string dernier = Champ.Lire();
+        Journal.Noter("champ : " + dernier.Length + " caractères");
+        long attente = Reglages.StableMaxMs;                   // tant que rien n'a bougé
+        bool complete = false;
         while (total.ElapsedMilliseconds < Reglages.AttenteMaxMs)
         {
             // Pas tout de suite : sinon on entend la fin de la phrase dans Discord.
             if (total.ElapsedMilliseconds >= Reglages.MuetApresMs) RendreDiscord();
             string t = Champ.Lire();
-            if (t != dernier) { Journal.Noter("champ : " + t.Length + " caractères"); dernier = t; stable = Stopwatch.StartNew(); }
-            else if (t != avant && t.Length > 0 && stable.ElapsedMilliseconds >= Reglages.StableMs)
+            if (t != dernier)
+            {
+                Journal.Noter("champ : " + t.Length + " caractères");
+                dernier = t; stable = Stopwatch.StartNew();
+                if (!complete)
+                    attente = Math.Min(Reglages.StableMaxMs, Math.Max(Reglages.StableMs, total.ElapsedMilliseconds));
+                complete = true;
+            }
+            else if (t != avant && t.Length > 0 && stable.ElapsedMilliseconds >= attente)
                 return true;
             Thread.Sleep(40);
+        }
+        return false;
+    }
+
+    // Appuie sur Entrée et vérifie que le champ s'est vidé ; sinon, réessaie une fois.
+    static bool Envoyer()
+    {
+        for (int essai = 1; essai <= 2; essai++)
+        {
+            if (!Fenetre.ClaudeActif()) return false;
+            Win.Touche(0x0D, 0x1C, false, true);
+            Win.Touche(0x0D, 0x1C, false, false);
+            Stopwatch t = Stopwatch.StartNew();
+            while (t.ElapsedMilliseconds < 1000)
+            {
+                Thread.Sleep(40);
+                if (Champ.Lire().Length == 0) return true;
+            }
+            Journal.Noter("champ encore plein après Entrée (essai " + essai + ")");
         }
         return false;
     }
